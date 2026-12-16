@@ -65,7 +65,7 @@ section.s{max-width:1100px;margin:0 auto;padding:4rem 22px}
 .cta{background:linear-gradient(135deg,#c0272d,#8c1822);color:#f8e9d6;text-align:center;padding:6rem 22px}
 .cta h2{font-size:clamp(1.8rem,5.5vw,4.5rem);margin:0 auto 2rem;max-width:16ch;line-height:1.08}
 .cta small{display:block;margin-top:2rem;opacity:.7}
-@media (max-width:800px){.step{grid-template-columns:3rem 1fr}.pr.hot{padding-block:1.8rem}}
+@media (max-width:800px){.hero{height:200vh}.step{grid-template-columns:3rem 1fr}.pr.hot{padding-block:1.8rem}}
 @media (prefers-reduced-motion:reduce){.hero{height:200vh}}
 </style>
 </head>
@@ -76,7 +76,7 @@ section.s{max-width:1100px;margin:0 auto;padding:4rem 22px}
   <div class="world" id="w">
    <div class="ttl" id="ttl"><h1>Приглашения,<br>которые хочется<br>открыть</h1></div>
    <div class="ttl fin" id="fin"><h2>Сделаем ваше<br>приглашение?</h2><p class="sub" id="sub">Цены от 2 990 ₽</p><a class="btn" id="cta" href="#price">Заказать</a></div>
-   <div id="sl"><p>Одна ссылка вместо сотни сообщений</p><p>Гости отвечают в один тап</p><p>Праздник начинается с приглашения</p><p>Готово за 24 часа</p></div>
+   <div id="sl"><p>Одна ссылка вместо сотни сообщений</p><p>Праздник начинается с приглашения</p><p>Готово за 24 часа</p></div>
   </div>
   <div class="hint" id="hint">Листайте вниз</div>
  </div>
@@ -122,8 +122,8 @@ const D=[
 ];
 const $=id=>document.getElementById(id),w=$('w'),hero=$('hero'),SL=[...document.querySelectorAll('#sl p')];
 const ph=D.map(d=>{const e=document.createElement('div');e.className='ph';e.innerHTML=Array.from({length:12},(_,j)=>`<div class="sl" style="transform:translateZ(${(j-5.5)*.13}em);background:hsl(${352+j%2*6} 55% ${34+j%2*7}%)"></div>`).join('')+`<div class="fr"><div class="isl"></div><div class="scr" style="${d.s}">${d.h}</div></div><div class="bk"></div>`;w.appendChild(e);return e});
-let W,H,pw,desk;
-function size(){W=innerWidth;H=innerHeight;desk=W>800;pw=desk?Math.min(W*.17,260):W*.27;document.documentElement.style.setProperty('--pw',pw+'px')}
+let W,H,pw,desk,N=6;
+function size(){W=innerWidth;H=innerHeight;desk=W>800;N=desk?6:4;ph.forEach((e,i)=>e.style.display=i<N?'':'none');pw=desk?Math.min(W*.17,260):W*.27;document.documentElement.style.setProperty('--pw',pw+'px')}
 size();addEventListener('resize',size);
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -131,18 +131,18 @@ let cur=0;
 function frame(ms){
  const t=rm?0:ms/1000,span=Math.max(1,hero.offsetHeight-H),tg=cl(scrollY/span);
  cur+=(tg-cur)*(rm?1:.16);
- const q=ease(cl((cur-.1)/.5)),th=cur*560+t*30*(1-q),R=pw*(desk?1.9:1.45)*(1+cur*.5*(1-q));
+ const q=ease(cl((cur-.1)/.5)),th=cur*(desk?240:140)+t*14*(1-q),R=pw*(desk?1.9:1.45)*(1+cur*.5*(1-q));
  ph.forEach((e,i)=>{
-  const a=i*60+th,r=a*Math.PI/180,sg=i%2?1:-1,k=i>>1;
+  const a=i*(360/N)+th,r=a*Math.PI/180,sg=i%2?1:-1,k=i>>1;
   const rx=Math.sin(r)*R,rz=Math.cos(r)*R-pw*.4,fy=Math.sin(t*1.3+i*1.7)*pw*.06;
   const out=desk?[0,1.25,.15][k]:[0,.2,0][k];
-  const sx=sg*(W/2-pw*(desk?.7:.32)-out*pw),sy=[-1.05,.15,1.05][k]*pw*1.15+fy,sz=k==1?-pw*.9:0;
+  const sx=sg*(W/2-pw*(desk?.7:.32)-out*pw),sy=(desk?[-1.05,.15,1.05]:[-.8,.8])[k]*pw*1.15+fy,sz=k==1?-pw*.9:0;
   const sr=-sg*(desk?24:16)+Math.sin(t+i)*5;
   const x=rx+(sx-rx)*q,y=fy+(sy-fy)*q,z=rz*(1-q)+sz*q,ry=a*(1-q)+sr*q;e.style.setProperty('--g',(50+Math.sin(ry*Math.PI/180)*70)+'%');
   e.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateY(${ry}deg) rotateX(${-6*q}deg) rotateZ(${sg*(k==1?-4:6)*q}deg)`;
  });
- const a=cl((cur-.8)*9),tu=cl(cur/.3);
- $('ttl').style.transform=`translate3d(0,${-tu*H*.5}px,0)`;$('ttl').style.opacity=1-cl((cur-.1)*6);SL.forEach((p,i)=>{const u=(cur-.1-i*.15)/.2,o=Math.min(1,Math.sin(Math.PI*cl(u))*2);p.style.opacity=o;p.style.transform=`translate3d(0,${(.3-.6*cl(u))*H}px,0)`});$('fin').style.opacity=a;
+ const a=cl((cur-.84)*9),tu=cl(cur/.3);
+ $('ttl').style.transform=`translate3d(0,${-tu*H*.5}px,0)`;$('ttl').style.opacity=1-cl((cur-.1)*6);SL.forEach((p,i)=>{const u=(cur-.1-i*.22)/.28,o=Math.min(1,Math.sin(Math.PI*cl(u))*2);p.style.opacity=o;p.style.transform=`translate3d(0,${(.3-.6*cl(u))*H}px,0)`});$('fin').style.opacity=a;
  $('fin').style.pointerEvents=a>.5?'auto':'none';
  $('hint').style.opacity=1-cl(cur*8);
  const top=$('band').getBoundingClientRect().top;
